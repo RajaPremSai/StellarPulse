@@ -1,0 +1,48 @@
+{
+  "name": "stellar-adaptive-liquidity-engine",
+  "version": "1.0.0",
+  "description": "Dynamic liquidity incentives for Stellar payment corridors",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "demo"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend && npm install --prefix demo",
+    "build:all": "npm run build --prefix backend && npm run build --prefix frontend && npm run build --prefix demo",
+    "test:all": "npm run test --prefix backend && npm run test --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:all": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "demo:full": "npm run demo:full --prefix demo",
+    "demo:scenario": "npm run demo:scenario --prefix demo",
+    "demo:data": "npm run demo:data --prefix demo",
+    "demo:interactive": "npm run demo:interactive --prefix demo",
+    "demo:present": "npm run demo:present --prefix demo",
+    "generate:sample-data": "npm run generate:data --prefix demo",
+    "start:demo": "npm run demo:full --prefix demo",
+    "clean": "rm -rf node_modules && rm -rf backend/node_modules && rm -rf frontend/node_modules && rm -rf demo/node_modules && rm -rf demo/output/*",
+    "setup:dev": "./scripts/setup-dev.sh",
+    "deploy:testnet": "./scripts/deploy-testnet.sh",
+    "test:smoke": "./scripts/smoke-tests.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "defi",
+    "liquidity",
+    "incentives",
+    "payments"
+  ],
+  "author": "Stellar Adaptive Liquidity Engine Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stellar/adaptive-liquidity-engine"
+  }
+}

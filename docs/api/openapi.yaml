@@ -1,0 +1,900 @@
+openapi: 3.0.3
+info:
+  title: Stellar Adaptive Liquidity Engine API
+  description: |
+    REST API for the Stellar Adaptive Liquidity Engine, providing access to pool rankings, 
+    user positions, and reward data. The API supports dynamic liquidity incentives based on 
+    real-time pool health metrics.
+
+    ## Features
+    - Pool rankings with health scores and APY calculations
+    - User position tracking and reward management
+    - Real-time metrics and analytics
+    - Comprehensive error handling and validation
+
+    ## Authentication
+    Optional JWT-based authentication for user-specific endpoints.
+    Include token in Authorization header: `Bearer <jwt_token>`
+
+    ## Rate Limiting
+    - Public endpoints: 100 requests/minute per IP
+    - Authenticated endpoints: 200 requests/minute per IP
+    - Admin endpoints: 20 requests/minute per IP
+
+  version: 1.0.0
+  contact:
+    name: Stellar Adaptive Liquidity Engine
+    url: https://github.com/stellar/adaptive-liquidity-engine
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3001/api/v1
+    description: Development server
+  - url: https://api-testnet.stellar-liquidity.com/api/v1
+    description: Testnet server
+  - url: https://api.stellar-liquidity.com/api/v1
+    description: Production server
+
+paths:
+  /health:
+    get:
+      summary: System health check
+      description: Returns system health status and basic information
+      tags:
+        - Health
+      responses:
+        "200":
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /:
+    get:
+      summary: API information
+      description: Returns API version and available endpoints
+      tags:
+        - Info
+      responses:
+        "200":
+          description: API information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiInfo"
+
+  /docs:
+    get:
+      summary: OpenAPI specification
+      description: Returns the OpenAPI specification for this API
+      tags:
+        - Info
+      responses:
+        "200":
+          description: OpenAPI specification
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /stats:
+    get:
+      summary: System statistics
+      description: Returns system-wide statistics including pool counts and performance metrics
+      tags:
+        - Stats
+      responses:
+        "200":
+          description: System statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStats"
+
+  /pools:
+    get:
+      summary: Get pool rankings
+      description: Returns paginated list of pools with filtering and sorting options
+      tags:
+        - Pools
+      parameters:
+        - name: page
+          in: query
+          description: Page number (1-based)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Items per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: sortBy
+          in: query
+          description: Sort field
+          schema:
+            type: string
+            enum: [apy, liquidity, volume, health]
+            default: apy
+        - name: sortOrder
+          in: query
+          description: Sort order
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: minLiquidity
+          in: query
+          description: Minimum liquidity filter
+          schema:
+            type: number
+            minimum: 0
+        - name: corridor
+          in: query
+          description: Filter by asset corridor
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pool rankings retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoolsResponse"
+        "400":
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pools/{poolId}:
+    get:
+      summary: Get pool details
+      description: Returns detailed information for a specific pool
+      tags:
+        - Pools
+      parameters:
+        - name: poolId
+          in: path
+          required: true
+          description: Pool identifier
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pool details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoolDetails"
+        "404":
+          description: Pool not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pools/{poolId}/metrics:
+    get:
+      summary: Get pool metrics history
+      description: Returns historical metrics for a specific pool
+      tags:
+        - Pools
+      parameters:
+        - name: poolId
+          in: path
+          required: true
+          description: Pool identifier
+          schema:
+            type: string
+        - name: timeframe
+          in: query
+          description: Time period for metrics
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d]
+            default: 24h
+      responses:
+        "200":
+          description: Pool metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoolMetricsResponse"
+
+  /positions/{userAddress}:
+    get:
+      summary: Get user positions
+      description: Returns user's liquidity positions with optional filtering
+      tags:
+        - Positions
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          description: Stellar account address
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          description: Position status filter
+          schema:
+            type: string
+            enum: [active, withdrawn, all]
+            default: active
+        - name: poolId
+          in: query
+          description: Filter by specific pool
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User positions retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionsResponse"
+        "400":
+          description: Invalid user address or parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /positions/{userAddress}/{poolId}:
+    get:
+      summary: Get specific position details
+      description: Returns detailed information for a user's position in a specific pool
+      tags:
+        - Positions
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+        - name: poolId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Position details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionDetails"
+
+  /positions/{userAddress}/summary:
+    get:
+      summary: Get user position summary
+      description: Returns summary of all user positions
+      tags:
+        - Positions
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+      responses:
+        "200":
+          description: Position summary retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionSummary"
+
+  /rewards/{userAddress}:
+    get:
+      summary: Get user reward history
+      description: Returns user's reward history with filtering options
+      tags:
+        - Rewards
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          description: Reward status filter
+          schema:
+            type: string
+            enum: [claimed, unclaimed, all]
+            default: all
+        - name: poolId
+          in: query
+          schema:
+            type: string
+        - name: assetCode
+          in: query
+          schema:
+            type: string
+        - name: fromDate
+          in: query
+          description: Start date (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: toDate
+          in: query
+          description: End date (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Reward history retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsResponse"
+
+  /rewards/{userAddress}/claimable:
+    get:
+      summary: Get claimable rewards
+      description: Returns summary of user's claimable rewards
+      tags:
+        - Rewards
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+      responses:
+        "200":
+          description: Claimable rewards retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimableRewards"
+
+  /rewards/{userAddress}/history:
+    get:
+      summary: Get reward analytics
+      description: Returns reward history with analytics and trends
+      tags:
+        - Rewards
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+        - name: timeframe
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, 1y]
+            default: 30d
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+      responses:
+        "200":
+          description: Reward analytics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardAnalytics"
+
+  /rewards/{userAddress}/claim:
+    post:
+      summary: Claim rewards
+      description: Simulate reward claiming (mock endpoint for demo)
+      tags:
+        - Rewards
+      parameters:
+        - name: userAddress
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^G[A-Z2-7]{55}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimRequest"
+      responses:
+        "200":
+          description: Rewards claimed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimResponse"
+        "400":
+          description: Invalid claim request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "OK"
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+          example: "1.0.0"
+        uptime:
+          type: number
+          description: Uptime in seconds
+
+    ApiInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Stellar Adaptive Liquidity Engine API"
+        version:
+          type: string
+          example: "1.0.0"
+        description:
+          type: string
+        endpoints:
+          type: array
+          items:
+            type: string
+
+    SystemStats:
+      type: object
+      properties:
+        totalPools:
+          type: integer
+        activePools:
+          type: integer
+        totalLiquidity:
+          type: number
+        totalProviders:
+          type: integer
+        totalRewards:
+          type: number
+        averageAPY:
+          type: number
+
+    Asset:
+      type: object
+      properties:
+        code:
+          type: string
+          example: "USDC"
+        issuer:
+          type: string
+          example: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+
+    Pool:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "USDC-XLM-001"
+        assetA:
+          $ref: "#/components/schemas/Asset"
+        assetB:
+          $ref: "#/components/schemas/Asset"
+        currentAPY:
+          type: number
+          example: 12.5
+        liquidityDepth:
+          type: number
+          example: 1500000
+        volume24h:
+          type: number
+          example: 250000
+        healthScore:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          example: 8500
+        corridorImportance:
+          type: integer
+          minimum: 1
+          maximum: 10
+          example: 9
+        activeProviders:
+          type: integer
+          example: 45
+        lastUpdate:
+          type: string
+          format: date-time
+
+    PoolsResponse:
+      type: object
+      properties:
+        pools:
+          type: array
+          items:
+            $ref: "#/components/schemas/Pool"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+        metadata:
+          type: object
+          properties:
+            sortBy:
+              type: string
+            sortOrder:
+              type: string
+            filters:
+              type: object
+            timestamp:
+              type: string
+              format: date-time
+
+    PoolDetails:
+      allOf:
+        - $ref: "#/components/schemas/Pool"
+        - type: object
+          properties:
+            metrics:
+              $ref: "#/components/schemas/PoolMetrics"
+            incentiveBreakdown:
+              $ref: "#/components/schemas/IncentiveBreakdown"
+            recentActivity:
+              type: array
+              items:
+                $ref: "#/components/schemas/ActivityItem"
+
+    PoolMetrics:
+      type: object
+      properties:
+        healthScore:
+          type: integer
+        liquidityDepth:
+          type: number
+        volume24h:
+          type: number
+        volatility:
+          type: number
+        avgSlippage:
+          type: number
+
+    PoolMetricsResponse:
+      type: object
+      properties:
+        poolId:
+          type: string
+        timeframe:
+          type: string
+        metrics:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/PoolMetrics"
+              - type: object
+                properties:
+                  timestamp:
+                    type: string
+                    format: date-time
+
+    IncentiveBreakdown:
+      type: object
+      properties:
+        baseRate:
+          type: number
+        corridorMultiplier:
+          type: number
+        healthMultiplier:
+          type: number
+        currentAPY:
+          type: number
+
+    ActivityItem:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [liquidity_added, liquidity_removed, reward_claimed]
+        amount:
+          type: number
+        timestamp:
+          type: string
+          format: date-time
+
+    Position:
+      type: object
+      properties:
+        id:
+          type: string
+        poolId:
+          type: string
+        userAddress:
+          type: string
+        amount:
+          type: number
+        entryTime:
+          type: string
+          format: date-time
+        lastClaim:
+          type: string
+          format: date-time
+        accumulatedRewards:
+          type: number
+        timeWeightedScore:
+          type: number
+        currentAPY:
+          type: number
+        projectedDailyRewards:
+          type: number
+        status:
+          type: string
+          enum: [active, withdrawn]
+
+    PositionsResponse:
+      type: object
+      properties:
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Position"
+        summary:
+          $ref: "#/components/schemas/PositionSummary"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    PositionDetails:
+      allOf:
+        - $ref: "#/components/schemas/Position"
+        - type: object
+          properties:
+            pool:
+              $ref: "#/components/schemas/Pool"
+            rewardHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/Reward"
+
+    PositionSummary:
+      type: object
+      properties:
+        totalPositions:
+          type: integer
+        totalLiquidity:
+          type: number
+        totalRewards:
+          type: number
+        projectedDailyRewards:
+          type: number
+        averageAPY:
+          type: number
+
+    Reward:
+      type: object
+      properties:
+        id:
+          type: string
+        userAddress:
+          type: string
+        poolId:
+          type: string
+        amount:
+          type: number
+        assetCode:
+          type: string
+        assetIssuer:
+          type: string
+        earnedAt:
+          type: string
+          format: date-time
+        claimedAt:
+          type: string
+          format: date-time
+          nullable: true
+        claimed:
+          type: boolean
+        rewardType:
+          type: string
+        calculationDetails:
+          $ref: "#/components/schemas/RewardCalculation"
+
+    RewardCalculation:
+      type: object
+      properties:
+        baseRate:
+          type: number
+        corridorMultiplier:
+          type: number
+        healthMultiplier:
+          type: number
+        timeBonus:
+          type: number
+        stabilityBonus:
+          type: number
+
+    RewardsResponse:
+      type: object
+      properties:
+        rewards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reward"
+        summary:
+          $ref: "#/components/schemas/RewardSummary"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    RewardSummary:
+      type: object
+      properties:
+        totalRewards:
+          type: integer
+        totalAmount:
+          type: number
+        unclaimedAmount:
+          type: number
+        claimedAmount:
+          type: number
+        assetBreakdown:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              total:
+                type: number
+              unclaimed:
+                type: number
+              claimed:
+                type: number
+
+    ClaimableRewards:
+      type: object
+      properties:
+        totalClaimable:
+          type: number
+        rewardsByAsset:
+          type: object
+          additionalProperties:
+            type: number
+        rewardsByPool:
+          type: object
+          additionalProperties:
+            type: number
+
+    RewardAnalytics:
+      type: object
+      properties:
+        timeframe:
+          type: string
+        groupBy:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              period:
+                type: string
+              totalRewards:
+                type: number
+              averageAPY:
+                type: number
+              claimedRewards:
+                type: number
+
+    ClaimRequest:
+      type: object
+      properties:
+        rewardIds:
+          type: array
+          items:
+            type: string
+        assetCode:
+          type: string
+        claimAll:
+          type: boolean
+          default: false
+
+    ClaimResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        claimedAmount:
+          type: number
+        assetCode:
+          type: string
+        transactionId:
+          type: string
+        message:
+          type: string
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: string
+        limit:
+          type: string
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
+  - {}
+
+tags:
+  - name: Health
+    description: System health and status endpoints
+  - name: Info
+    description: API information and documentation
+  - name: Stats
+    description: System statistics and metrics
+  - name: Pools
+    description: Pool rankings and details
+  - name: Positions
+    description: User position management
+  - name: Rewards
+    description: Reward tracking and claiming

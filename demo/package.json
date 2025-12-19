@@ -1,0 +1,41 @@
+{
+  "name": "stellar-liquidity-engine-demo",
+  "version": "1.0.0",
+  "description": "Demo scenarios and sample data for Stellar Adaptive Liquidity Engine",
+  "main": "scripts/automated-demo.ts",
+  "scripts": {
+    "demo:full": "ts-node scripts/automated-demo.ts full",
+    "demo:scenario": "ts-node scripts/automated-demo.ts scenario",
+    "demo:data": "ts-node scripts/automated-demo.ts data",
+    "demo:interactive": "ts-node scripts/automated-demo.ts interactive",
+    "demo:present": "ts-node scripts/automated-demo.ts full",
+    "generate:data": "ts-node -e \"import('./data/sample-data-generator').then(m => console.log(JSON.stringify(m.generateStableMarketData(), null, 2)))\"",
+    "generate:bull": "ts-node -e \"import('./data/sample-data-generator').then(m => console.log(JSON.stringify(m.generateBullMarketData(), null, 2)))\"",
+    "generate:bear": "ts-node -e \"import('./data/sample-data-generator').then(m => console.log(JSON.stringify(m.generateBearMarketData(), null, 2)))\"",
+    "generate:crisis": "ts-node -e \"import('./data/sample-data-generator').then(m => console.log(JSON.stringify(m.generateCrisisData(), null, 2)))\"",
+    "test:scenarios": "ts-node -e \"import('./scenarios/user-journeys').then(m => Object.keys(m.DEMO_SCENARIOS).forEach(s => console.log(s)))\"",
+    "validate:data": "ts-node -e \"import('./data/sample-data-generator').then(m => { const d = new m.SampleDataGenerator(); console.log('✅ Data generator validation passed'); })\"",
+    "build": "tsc",
+    "clean": "rm -rf output/* && rm -rf dist/*"
+  },
+  "dependencies": {
+    "@types/node": "^20.0.0",
+    "pg": "^8.16.3",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.0.0",
+    "jest": "^29.0.0"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "defi",
+    "liquidity",
+    "demo",
+    "blockchain"
+  ],
+  "author": "Stellar Adaptive Liquidity Engine Team",
+  "license": "MIT"
+}

@@ -1,0 +1,212 @@
+{
+  "bull_market": {
+    "name": "Bull Market Configuration",
+    "description": "High volume, low volatility, growing liquidity",
+    "global_params": {
+      "base_reward_multiplier": 1.2,
+      "crisis_mode": false,
+      "min_health_threshold": 3000,
+      "max_reward_rate": 2500
+    },
+    "corridor_weights": {
+      "USDC/XLM": 8,
+      "EURC/XLM": 7,
+      "USDC/EURC": 6,
+      "AQUA/XLM": 5,
+      "yXLM/XLM": 4
+    },
+    "time_bonuses": {
+      "daily_increase": 0.01,
+      "max_bonus": 0.3,
+      "stability_threshold_days": 7,
+      "stability_bonus": 0.15
+    },
+    "penalties": {
+      "early_withdrawal_hours": 24,
+      "early_withdrawal_penalty": 0.3,
+      "mercenary_threshold_days": 7,
+      "mercenary_penalty": 0.2,
+      "repeat_offender_multiplier": 1.5
+    },
+    "health_weights": {
+      "liquidity": 0.35,
+      "volume": 0.35,
+      "stability": 0.2,
+      "efficiency": 0.1
+    },
+    "market_metrics": {
+      "expected_volume_multiplier": 2.0,
+      "volatility_range": [500, 2000],
+      "liquidity_growth_rate": 1.5,
+      "slippage_range": [10, 50]
+    }
+  },
+  "bear_market": {
+    "name": "Bear Market Configuration",
+    "description": "Low volume, high volatility, declining liquidity",
+    "global_params": {
+      "base_reward_multiplier": 1.8,
+      "crisis_mode": true,
+      "min_health_threshold": 2000,
+      "max_reward_rate": 5000
+    },
+    "corridor_weights": {
+      "USDC/XLM": 10,
+      "EURC/XLM": 9,
+      "USDC/EURC": 8,
+      "AQUA/XLM": 3,
+      "yXLM/XLM": 2
+    },
+    "time_bonuses": {
+      "daily_increase": 0.015,
+      "max_bonus": 0.4,
+      "stability_threshold_days": 5,
+      "stability_bonus": 0.25
+    },
+    "penalties": {
+      "early_withdrawal_hours": 48,
+      "early_withdrawal_penalty": 0.6,
+      "mercenary_threshold_days": 5,
+      "mercenary_penalty": 0.4,
+      "repeat_offender_multiplier": 2.0
+    },
+    "health_weights": {
+      "liquidity": 0.5,
+      "volume": 0.2,
+      "stability": 0.25,
+      "efficiency": 0.05
+    },
+    "market_metrics": {
+      "expected_volume_multiplier": 0.4,
+      "volatility_range": [3000, 8000],
+      "liquidity_growth_rate": 0.6,
+      "slippage_range": [100, 500]
+    }
+  },
+  "stable_market": {
+    "name": "Stable Market Configuration",
+    "description": "Balanced conditions, moderate growth",
+    "global_params": {
+      "base_reward_multiplier": 1.0,
+      "crisis_mode": false,
+      "min_health_threshold": 2500,
+      "max_reward_rate": 3000
+    },
+    "corridor_weights": {
+      "USDC/XLM": 8,
+      "EURC/XLM": 7,
+      "USDC/EURC": 6,
+      "AQUA/XLM": 4,
+      "yXLM/XLM": 3
+    },
+    "time_bonuses": {
+      "daily_increase": 0.01,
+      "max_bonus": 0.25,
+      "stability_threshold_days": 7,
+      "stability_bonus": 0.1
+    },
+    "penalties": {
+      "early_withdrawal_hours": 24,
+      "early_withdrawal_penalty": 0.5,
+      "mercenary_threshold_days": 7,
+      "mercenary_penalty": 0.25,
+      "repeat_offender_multiplier": 1.5
+    },
+    "health_weights": {
+      "liquidity": 0.4,
+      "volume": 0.3,
+      "stability": 0.2,
+      "efficiency": 0.1
+    },
+    "market_metrics": {
+      "expected_volume_multiplier": 1.0,
+      "volatility_range": [800, 2500],
+      "liquidity_growth_rate": 1.0,
+      "slippage_range": [20, 100]
+    }
+  },
+  "crisis_market": {
+    "name": "Crisis Market Configuration",
+    "description": "Extreme volatility, liquidity drain, emergency incentives",
+    "global_params": {
+      "base_reward_multiplier": 3.0,
+      "crisis_mode": true,
+      "min_health_threshold": 1500,
+      "max_reward_rate": 8000
+    },
+    "corridor_weights": {
+      "USDC/XLM": 15,
+      "EURC/XLM": 12,
+      "USDC/EURC": 10,
+      "AQUA/XLM": 2,
+      "yXLM/XLM": 1
+    },
+    "time_bonuses": {
+      "daily_increase": 0.02,
+      "max_bonus": 0.5,
+      "stability_threshold_days": 3,
+      "stability_bonus": 0.4
+    },
+    "penalties": {
+      "early_withdrawal_hours": 72,
+      "early_withdrawal_penalty": 0.8,
+      "mercenary_threshold_days": 3,
+      "mercenary_penalty": 0.6,
+      "repeat_offender_multiplier": 3.0
+    },
+    "health_weights": {
+      "liquidity": 0.6,
+      "volume": 0.15,
+      "stability": 0.2,
+      "efficiency": 0.05
+    },
+    "market_metrics": {
+      "expected_volume_multiplier": 0.2,
+      "volatility_range": [5000, 15000],
+      "liquidity_growth_rate": 0.3,
+      "slippage_range": [300, 1500]
+    }
+  },
+  "recovery_market": {
+    "name": "Recovery Market Configuration",
+    "description": "Transitioning from crisis to stability",
+    "global_params": {
+      "base_reward_multiplier": 1.5,
+      "crisis_mode": false,
+      "min_health_threshold": 2000,
+      "max_reward_rate": 4000
+    },
+    "corridor_weights": {
+      "USDC/XLM": 10,
+      "EURC/XLM": 8,
+      "USDC/EURC": 7,
+      "AQUA/XLM": 4,
+      "yXLM/XLM": 3
+    },
+    "time_bonuses": {
+      "daily_increase": 0.012,
+      "max_bonus": 0.35,
+      "stability_threshold_days": 5,
+      "stability_bonus": 0.2
+    },
+    "penalties": {
+      "early_withdrawal_hours": 36,
+      "early_withdrawal_penalty": 0.4,
+      "mercenary_threshold_days": 5,
+      "mercenary_penalty": 0.3,
+      "repeat_offender_multiplier": 1.8
+    },
+    "health_weights": {
+      "liquidity": 0.45,
+      "volume": 0.25,
+      "stability": 0.25,
+      "efficiency": 0.05
+    },
+    "market_metrics": {
+      "expected_volume_multiplier": 0.7,
+      "volatility_range": [2000, 4000],
+      "liquidity_growth_rate": 0.8,
+      "slippage_range": [50, 200]
+    }
+  }
+}
