@@ -2,6 +2,8 @@
 
 A production-grade protocol-level system that dynamically incentivizes liquidity providers on Stellar AMMs and the Stellar DEX based on real-time pool health metrics. Unlike traditional yield farming protocols, this system prioritizes payment reliability and cross-border settlement efficiency over speculative returns.
 
+**Quick doc** - https://whimsical.com/stellarpulse-Lw8BpVK7Gk99f8HBk7kEZi@6HYTAunKLgTWHHYE5tP7RFLLXdHmJgCvrrr2V9AFGaopFqi
+
 ## 🌟 Key Features
 
 ### Dynamic Incentive System
@@ -93,8 +95,8 @@ A production-grade protocol-level system that dynamically incentivizes liquidity
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd stellar-adaptive-liquidity-engine
+git clone https://github.com/RajaPremSai/StellarPulse
+cd StellarPulse
 
 # Run automated setup
 make setup
