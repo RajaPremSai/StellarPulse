@@ -294,14 +294,6 @@ Where:
 - Multi-signature governance for parameter changes
 - Comprehensive input validation and error handling
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Submit a pull request
-
 ## 📄 License
 
 MIT License - see [LICENSE](LICENSE) file for details.
@@ -369,7 +361,6 @@ See [demo/README.md](demo/README.md) for detailed demo documentation.
 
 - **[Demo Guide](demo/README.md)**: Sample data, scenarios, and automated demos
 - **[Demo Documentation](demo/docs/demo-documentation.md)**: Detailed demo scenarios and data structures
-- **[Presentation Guide](demo/docs/presentation-guide.md)**: Hackathon presentation materials and talking points
 
 ### Development Resources
 
@@ -471,13 +462,6 @@ npm run test:performance
 npm run test:security
 ```
 
-### Test Coverage
-
-- **Contracts**: 95%+ coverage with unit and integration tests
-- **Backend**: 90%+ coverage with API, service, and database tests
-- **Frontend**: 85%+ coverage with component and integration tests
-- **End-to-End**: Complete user journey testing with automated scenarios
-
 ### Demo Testing
 
 ```bash
@@ -523,14 +507,6 @@ npm run demo:interactive
 curl http://your-domain.com/health
 ```
 
-### Production Considerations
-
-- **Security**: Use hardware wallets for mainnet deployments
-- **Monitoring**: Set up comprehensive monitoring and alerting
-- **Backup**: Implement automated backup procedures
-- **Scaling**: Configure load balancing and database replication
-- **Updates**: Use blue-green deployment for zero-downtime updates
-
 ## 🛡️ Security
 
 ### Security Features
@@ -558,69 +534,6 @@ cargo audit
 npm run security:test
 ```
 
-### Incident Response
-
-1. **Detection**: Automated monitoring and alerting
-2. **Isolation**: Circuit breakers and graceful degradation
-3. **Investigation**: Comprehensive logging and audit trails
-4. **Recovery**: Automated backup restoration procedures
-5. **Prevention**: Security patches and configuration updates
-
-## 🔍 Monitoring
-
-### Health Monitoring
-
-```bash
-# System health check
-curl http://localhost:3001/health
-
-# Detailed service status
-curl http://localhost:3001/health/services
-
-# Performance metrics
-curl http://localhost:3001/api/v1/stats
-```
-
-### Performance Metrics
-
-- **API Response Times**: P50, P95, P99 percentiles
-- **Database Performance**: Query times, connection pool usage
-- **Contract Execution**: Gas usage, transaction success rates
-- **System Resources**: CPU, memory, disk, network utilization
-
-### Business Metrics
-
-- **Pool Health Scores**: Real-time health monitoring
-- **Reward Distribution**: Total rewards paid and claim rates
-- **User Engagement**: Active providers and position changes
-- **System Efficiency**: Cost optimization and resource usage
-
-## 🤝 Contributing
-
-### Development Workflow
-
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Implement** your changes with tests
-4. **Test** thoroughly (`make test`)
-5. **Document** your changes
-6. **Submit** a pull request
-
-### Code Standards
-
-- **TypeScript**: Strict mode with comprehensive type definitions
-- **Rust**: Clippy linting with security-focused rules
-- **Testing**: Minimum 85% code coverage for new features
-- **Documentation**: Inline comments and README updates
-- **Security**: Security review for all changes
-
-### Review Process
-
-- **Automated Testing**: All tests must pass
-- **Code Review**: At least one maintainer approval
-- **Security Review**: Security-sensitive changes require additional review
-- **Documentation**: Documentation updates for user-facing changes
-
 ## 🆘 Support
 
 ### Documentation Resources
@@ -629,28 +542,6 @@ curl http://localhost:3001/api/v1/stats
 - **[Demo Materials](demo/docs/)**: Presentation guides and sample scenarios
 - **[Deployment Guide](DEPLOYMENT.md)**: Production deployment procedures
 - **[Troubleshooting](docs/troubleshooting/README.md)**: Common issues and solutions
-
-### Community Support
-
-- **GitHub Issues**: Bug reports and feature requests
-- **GitHub Discussions**: Community questions and discussions
-- **Discord**: Real-time community support and development chat
-- **Stack Overflow**: Technical questions with `stellar-liquidity` tag
-
-### Professional Support
-
-- **Consulting**: Architecture review and optimization services
-- **Training**: Developer training and best practices workshops
-- **Enterprise**: 24/7 support and custom development services
-- **Auditing**: Security audits and compliance consulting
-
-### Getting Help
-
-1. **Check Documentation**: Start with relevant documentation sections
-2. **Search Issues**: Look for existing solutions in GitHub issues
-3. **Run Diagnostics**: Use built-in diagnostic tools (`npm run diagnostics`)
-4. **Ask Community**: Post in GitHub Discussions or Discord
-5. **Report Bugs**: Create detailed GitHub issues with reproduction steps
 
 ---
 
